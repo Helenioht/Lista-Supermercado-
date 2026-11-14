@@ -19,11 +19,7 @@
             --border: #e2e8f0;
         }
 
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -39,7 +35,7 @@
 
         .container {
             width: 100%;
-            max-width: 540px;
+            max-width: 560px;
             background: var(--card-bg);
             padding: 20px;
             border-radius: 12px;
@@ -51,16 +47,26 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 16px;
+            gap: 8px;
         }
 
-        header h1 {
-            font-size: 1.25rem;
-            font-weight: 700;
+        header h1 { font-size: 1.25rem; font-weight: 700; }
+
+        .header-actions { display: flex; gap: 6px; }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 6px 10px;
         }
+
+        .btn-outline:hover { background: #f1f5f9; color: var(--text-main); }
 
         .form-grid {
             display: grid;
-            grid-template-columns: 2fr 1.1fr 1.2fr auto;
+            grid-template-columns: 2fr 1fr 1.2fr auto;
             gap: 8px;
             margin-bottom: 16px;
             background: #f8fafc;
@@ -70,23 +76,13 @@
         }
 
         @media (max-width: 480px) {
-            .form-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-            .form-grid input[type="text"] {
-                grid-column: span 2;
-            }
-            .form-actions {
-                grid-column: span 2;
-                display: flex;
-                gap: 8px;
-            }
-            .form-actions button {
-                flex: 1;
-            }
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .form-grid input[name="desc"] { grid-column: span 2; }
+            .form-actions { grid-column: span 2; display: flex; gap: 8px; }
+            .form-actions button { flex: 1; }
         }
 
-        input {
+        input[type="text"] {
             width: 100%;
             padding: 10px;
             border: 1px solid var(--border);
@@ -96,19 +92,18 @@
             background: #ffffff;
         }
 
-        input:focus {
-            border-color: var(--primary);
+        input[type="text"]:focus { border-color: var(--primary); }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
         }
 
-        .table-container {
-            overflow-x: auto;
-            margin-bottom: 16px;
-        }
+        .table-container { overflow-x: auto; margin-bottom: 16px; }
 
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
+        table { width: 100%; border-collapse: collapse; }
 
         th, td {
             padding: 10px 6px;
@@ -125,29 +120,31 @@
             letter-spacing: 0.5px;
         }
 
-        th.num, td.num {
-            text-align: right;
+        th.check, td.check { width: 32px; text-align: center; }
+        th.num, td.num { text-align: right; }
+        th.actions, td.actions { text-align: center; width: 68px; white-space: nowrap; }
+
+        tr.checked td:not(.actions):not(.check) {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.7;
         }
 
-        th.actions, td.actions {
-            text-align: center;
-            width: 70px;
-            white-space: nowrap;
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
         }
 
-        .total-row {
-            font-weight: 700;
-            background-color: #f8fafc;
-        }
-
-        .total-row td {
-            border-bottom: none;
-            font-size: 1rem;
-        }
-
-        #total-val {
-            color: var(--primary-hover);
-        }
+        .summary-item { display: flex; flex-direction: column; }
+        .summary-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+        .summary-value { font-size: 1.1rem; font-weight: 700; }
+        .summary-value.cart { color: var(--primary-hover); }
 
         button {
             cursor: pointer;
@@ -158,23 +155,12 @@
             transition: background-color 0.2s, transform 0.1s;
         }
 
-        button:active {
-            transform: scale(0.97);
-        }
-
-        .btn-add {
-            background: var(--primary);
-            color: #ffffff;
-        }
-
-        .btn-add:hover {
-            background: var(--primary-hover);
-        }
-
-        .btn-cancel {
-            background: var(--text-muted);
-            color: #ffffff;
-        }
+        button:active { transform: scale(0.97); }
+        .btn-add { background: var(--primary); color: #ffffff; }
+        .btn-add:hover { background: var(--primary-hover); }
+        .btn-warning { background: var(--warning); color: #ffffff; }
+        .btn-warning:hover { background: var(--warning-hover); }
+        .btn-cancel { background: var(--text-muted); color: #ffffff; }
 
         .btn-icon {
             background: transparent;
@@ -184,15 +170,8 @@
             font-size: 14px;
         }
 
-        .btn-icon.edit:hover {
-            background: #fef3c7;
-            color: var(--warning-hover);
-        }
-
-        .btn-icon.del:hover {
-            background: #fee2e2;
-            color: var(--danger);
-        }
+        .btn-icon.edit:hover { background: #fef3c7; color: var(--warning-hover); }
+        .btn-icon.del:hover { background: #fee2e2; color: var(--danger); }
 
         .empty-state {
             text-align: center;
@@ -214,12 +193,16 @@
 <main class="container">
     <header>
         <h1>Lista de Compras</h1>
+        <div class="header-actions" id="bulk-actions" style="display: none;">
+            <button type="button" class="btn-outline" onclick="clearChecked()">Limpar marcados</button>
+            <button type="button" class="btn-outline" onclick="clearAll()">Limpar tudo</button>
+        </div>
     </header>
 
     <form class="form-grid" id="item-form" onsubmit="event.preventDefault(); handleSubmit();">
-        <input type="text" id="desc" placeholder="Nome do item (ex: Arroz, Queijo)" required>
-        <input type="number" id="qty" placeholder="Qtd (ex: 1.5)" value="1" min="0.001" step="any" required>
-        <input type="number" id="price" placeholder="R$ (ex: 0.00)" min="0" step="0.01" required>
+        <input type="text" name="desc" id="desc" placeholder="Item (ex: Arroz, Queijo)" required>
+        <input type="text" inputmode="decimal" id="qty" placeholder="Qtd (1)" value="1">
+        <input type="text" inputmode="decimal" id="price" placeholder="Preço R$ (opcional)">
         
         <div class="form-actions">
             <button type="submit" class="btn-add" id="btn-submit" aria-label="Salvar item">+</button>
@@ -231,6 +214,7 @@
         <table>
             <thead>
                 <tr>
+                    <th class="check">✓</th>
                     <th>Item</th>
                     <th class="num">Qtd</th>
                     <th class="num">Un.</th>
@@ -239,36 +223,52 @@
                 </tr>
             </thead>
             <tbody id="items-body"></tbody>
-            <tfoot>
-                <tr class="total-row">
-                    <td colspan="3">Total Geral</td>
-                    <td class="num" id="total-val">R$ 0,00</td>
-                    <td></td>
-                </tr>
-            </tfoot>
         </table>
+    </div>
+
+    <div class="summary-box">
+        <div class="summary-item">
+            <span class="summary-label">No Carrinho</span>
+            <span class="summary-value cart" id="cart-val">R$ 0,00</span>
+        </div>
+        <div class="summary-item" style="text-align: right;">
+            <span class="summary-label">Total da Lista</span>
+            <span class="summary-value" id="total-val">R$ 0,00</span>
+        </div>
     </div>
 
     <footer>by Helenio</footer>
 </main>
 
 <script>
-    const STORAGE_KEY = 'lista_compras_data_v2';
-    let items = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    const STORAGE_KEY = 'lista_compras_data_v3';
+    let items = loadItems();
     let editingId = null;
 
-    const currencyFormatter = new Intl.NumberFormat('pt-BR', {
-        style: 'currency',
-        currency: 'BRL'
-    });
+    const currencyFormatter = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const numberFormatter = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 3 });
 
-    const numberFormatter = new Intl.NumberFormat('pt-BR', {
-        maximumFractionDigits: 3
-    });
+    function loadItems() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch {
+            return [];
+        }
+    }
 
     function saveAndRender() {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {
+            console.warn('Não foi possível salvar no localStorage:', e);
+        }
         render();
+    }
+
+    function parseDecimal(val, fallback = NaN) {
+        if (!val || !val.trim()) return fallback;
+        const normalized = val.trim().replace(/\./g, '').replace(',', '.');
+        return parseFloat(normalized);
     }
 
     function handleSubmit() {
@@ -277,16 +277,15 @@
         const priceInput = document.getElementById('price');
 
         const description = descInput.value.trim();
-        const quantity = parseFloat(qtyInput.value.replace(',', '.'));
-        const price = parseFloat(priceInput.value.replace(',', '.'));
+        const quantity = parseDecimal(qtyInput.value, 1);
+        const price = parseDecimal(priceInput.value, 0);
 
-        // Validação: Permite preço 0 e frações de quantidade
         if (!description || isNaN(quantity) || isNaN(price) || quantity <= 0 || price < 0) {
+            alert('Verifique os valores informados.');
             return;
         }
 
         if (editingId !== null) {
-            // Atualizar item existente
             items = items.map(item => item.id === editingId ? {
                 ...item,
                 description,
@@ -295,12 +294,12 @@
             } : item);
             editingId = null;
         } else {
-            // Inserir novo item
             items.push({
-                id: Date.now(),
+                id: crypto.randomUUID(),
                 description,
                 quantity,
-                price
+                price,
+                checked: false
             });
         }
 
@@ -308,24 +307,31 @@
         resetForm();
     }
 
+    function toggleCheck(id) {
+        items = items.map(item => item.id === id ? { ...item, checked: !item.checked } : item);
+        saveAndRender();
+    }
+
     function editItem(id) {
         const item = items.find(i => i.id === id);
         if (!item) return;
 
         document.getElementById('desc').value = item.description;
-        document.getElementById('qty').value = item.quantity;
-        document.getElementById('price').value = item.price;
+        document.getElementById('qty').value = String(item.quantity).replace('.', ',');
+        document.getElementById('price').value = item.price > 0 ? String(item.price).replace('.', ',') : '';
 
         editingId = id;
         
         const submitBtn = document.getElementById('btn-submit');
         submitBtn.textContent = '✓';
-        submitBtn.classList.remove('btn-add');
-        submitBtn.style.backgroundColor = 'var(--warning)';
-        submitBtn.style.color = '#ffffff';
+        submitBtn.className = 'btn-warning';
 
         document.getElementById('btn-cancel').style.display = 'inline-block';
-        document.getElementById('desc').focus();
+        
+        // Foca direto no preço se o nome já existir (cenário comum no mercado)
+        const priceInput = document.getElementById('price');
+        priceInput.focus();
+        priceInput.select();
     }
 
     function cancelEdit() {
@@ -334,11 +340,26 @@
     }
 
     function removeItem(id) {
-        if (editingId === id) {
-            cancelEdit();
-        }
+        if (editingId === id) cancelEdit();
         items = items.filter(item => item.id !== id);
         saveAndRender();
+    }
+
+    function clearChecked() {
+        if (!items.some(i => i.checked)) return;
+        if (confirm('Remover todos os itens já marcados?')) {
+            items = items.filter(item => !item.checked);
+            saveAndRender();
+        }
+    }
+
+    function clearAll() {
+        if (items.length === 0) return;
+        if (confirm('Apagar toda a lista de compras?')) {
+            cancelEdit();
+            items = [];
+            saveAndRender();
+        }
     }
 
     function resetForm() {
@@ -348,8 +369,7 @@
 
         const submitBtn = document.getElementById('btn-submit');
         submitBtn.textContent = '+';
-        submitBtn.style.backgroundColor = '';
-        submitBtn.classList.add('btn-add');
+        submitBtn.className = 'btn-add';
 
         document.getElementById('btn-cancel').style.display = 'none';
         document.getElementById('desc').focus();
@@ -357,21 +377,39 @@
 
     function render() {
         const tbody = document.getElementById('items-body');
+        const bulkActions = document.getElementById('bulk-actions');
         tbody.innerHTML = '';
 
+        bulkActions.style.display = items.length > 0 ? 'flex' : 'none';
+
         if (items.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" class="empty-state">Nenhum item adicionado.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">Nenhum item adicionado.</td></tr>`;
             document.getElementById('total-val').textContent = currencyFormatter.format(0);
+            document.getElementById('cart-val').textContent = currencyFormatter.format(0);
             return;
         }
 
-        let totalGeral = 0;
+        // Ordena: não marcados primeiro, marcados por último
+        const sortedItems = [...items].sort((a, b) => Number(a.checked) - Number(b.checked));
 
-        items.forEach(item => {
-            const itemTotal = item.quantity * item.price;
-            totalGeral += itemTotal;
+        let totalCents = 0;
+        let cartCents = 0;
+
+        sortedItems.forEach(item => {
+            const itemCents = Math.round(item.quantity * item.price * 100);
+            totalCents += itemCents;
+            if (item.checked) cartCents += itemCents;
 
             const tr = document.createElement('tr');
+            if (item.checked) tr.className = 'checked';
+
+            const tdCheck = document.createElement('td');
+            tdCheck.className = 'check';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = item.checked;
+            checkbox.onchange = () => toggleCheck(item.id);
+            tdCheck.appendChild(checkbox);
 
             const tdDesc = document.createElement('td');
             tdDesc.textContent = item.description;
@@ -382,23 +420,21 @@
 
             const tdPrice = document.createElement('td');
             tdPrice.className = 'num';
-            tdPrice.textContent = currencyFormatter.format(item.price);
+            tdPrice.textContent = item.price > 0 ? currencyFormatter.format(item.price) : '-';
 
             const tdTotal = document.createElement('td');
             tdTotal.className = 'num';
-            tdTotal.textContent = currencyFormatter.format(itemTotal);
+            tdTotal.textContent = itemCents > 0 ? currencyFormatter.format(itemCents / 100) : '-';
 
             const tdActions = document.createElement('td');
             tdActions.className = 'actions';
 
-            // Botão Editar
             const btnEdit = document.createElement('button');
             btnEdit.className = 'btn-icon edit';
             btnEdit.innerHTML = '✎';
             btnEdit.title = 'Editar';
             btnEdit.onclick = () => editItem(item.id);
 
-            // Botão Excluir
             const btnDel = document.createElement('button');
             btnDel.className = 'btn-icon del';
             btnDel.innerHTML = '&times;';
@@ -408,19 +444,14 @@
             tdActions.appendChild(btnEdit);
             tdActions.appendChild(btnDel);
 
-            tr.appendChild(tdDesc);
-            tr.appendChild(tdQty);
-            tr.appendChild(tdPrice);
-            tr.appendChild(tdTotal);
-            tr.appendChild(tdActions);
-
+            tr.append(tdCheck, tdDesc, tdQty, tdPrice, tdTotal, tdActions);
             tbody.appendChild(tr);
         });
 
-        document.getElementById('total-val').textContent = currencyFormatter.format(totalGeral);
+        document.getElementById('total-val').textContent = currencyFormatter.format(totalCents / 100);
+        document.getElementById('cart-val').textContent = currencyFormatter.format(cartCents / 100);
     }
 
-    // Inicialização
     render();
 </script>
 
