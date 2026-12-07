@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Compras</title>
+    <style>
+        :root {
+            --primary: #10b981;
+            --primary-hover: #059669;
+            --warning: #f59e0b;
+            --warning-hover: #d97706;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 14px;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 16px 8px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 560px;
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        header h1 { font-size: 1.25rem; font-weight: 700; }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .header-actions { display: flex; gap: 6px; }
+
+        .lang-select {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 8px;
+            border-radius: 6px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .lang-select:focus { border-color: var(--primary); }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 12px;
+            padding: 6px 10px;
+        }
+
+        .btn-outline:hover { background: #f1f5f9; color: var(--text-main); }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.2fr auto;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .form-grid input[name="desc"] { grid-column: span 2; }
+            .form-actions { grid-column: span 2; display: flex; gap: 8px; }
+            .form-actions button { flex: 1; }
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            background: #ffffff;
+        }
+
+        input[type="text"]:focus { border-color: var(--primary); }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .table-container { overflow-x: auto; margin-bottom: 16px; }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        th, td {
+            padding: 10px 6px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        th.check, td.check { width: 32px; text-align: center; }
+        th.num, td.num { text-align: right; }
+        th.actions, td.actions { text-align: center; width: 68px; white-space: nowrap; }
+
+        tr.checked td:not(.actions):not(.check) {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.7;
+        }
+
+        .summary-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .summary-item { display: flex; flex-direction: column; }
+        .summary-label { font-size: 11px; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+        .summary-value { font-size: 1.1rem; font-weight: 700; }
+        .summary-value.cart { color: var(--primary-hover); }
+
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            padding: 8px 12px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:active { transform: scale(0.97); }
+        .btn-add { background: var(--primary); color: #ffffff; }
+        .btn-add:hover { background: var(--primary-hover); }
+        .btn-warning { background: var(--warning); color: #ffffff; }
+        .btn-warning:hover { background: var(--warning-hover); }
+        .btn-cancel { background: var(--text-muted); color: #ffffff; }
+
+        .btn-icon {
+            background: transparent;
+            color: var(--text-muted);
+            padding: 4px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .btn-icon.edit:hover { background: #fef3c7; color: var(--warning-hover); }
+        .btn-icon.del:hover { background: #fee2e2; color: var(--danger); }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 24px 0;
+            font-style: italic;
+        }
+
+        footer {
+            margin-top: 16px;
+            text-align: right;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+    </style>
+</head>
+<body>
+
+<main class="container">
+    <header>
+        <h1 id="app-title">Lista de Compras</h1>
+        <div class="header-controls">
+            <div class="header-actions" id="bulk-actions" style="display: none;">
+                <button type="button" class="btn-outline" id="btn-clear-checked" onclick="clearChecked()">Limpar marcados</button>
+                <button type="button" class="btn-outline" id="btn-clear-all" onclick="clearAll()">Limpar tudo</button>
+            </div>
+            <select id="lang-select" class="lang-select" onchange="changeLanguage(this.value)" aria-label="Idioma / Language">
+                <option value="pt-BR">🇧🇷 PT</option>
+                <option value="en-US">🇺🇸 EN</option>
+                <option value="es-ES">🇪🇸 ES</option>
+                <option value="fr-FR">🇫🇷 FR</option>
+                <option value="de-DE">🇩🇪 DE</option>
+                <option value="it-IT">🇮🇹 IT</option>
+                <option value="ja-JP">🇯🇵 JA</option>
+                <option value="zh-CN">🇨🇳 ZH</option>
+            </select>
+        </div>
+    </header>
+
+    <form class="form-grid" id="item-form" onsubmit="event.preventDefault(); handleSubmit();">
+        <input type="text" name="desc" id="desc" placeholder="Item (ex: Arroz, Queijo)" required>
+        <input type="text" inputmode="decimal" id="qty" placeholder="Qtd (1)" value="1">
+        <input type="text" inputmode="decimal" id="price" placeholder="Preço R$ (opcional)">
+        
+        <div class="form-actions">
+            <button type="submit" class="btn-add" id="btn-submit" aria-label="Salvar item">+</button>
+            <button type="button" class="btn-cancel" id="btn-cancel" onclick="cancelEdit()" style="display: none;">✕</button>
+        </div>
+    </form>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th class="check">✓</th>
+                    <th id="th-item">Item</th>
+                    <th class="num" id="th-qty">Qtd</th>
+                    <th class="num" id="th-unit">Un.</th>
+                    <th class="num" id="th-total">Total</th>
+                    <th class="actions" id="th-actions">Ações</th>
+                </tr>
+            </thead>
+            <tbody id="items-body"></tbody>
+        </table>
+    </div>
+
+    <div class="summary-box">
+        <div class="summary-item">
+            <span class="summary-label" id="lbl-cart">No Carrinho</span>
+            <span class="summary-value cart" id="cart-val">R$ 0,00</span>
+        </div>
+        <div class="summary-item" style="text-align: right;">
+            <span class="summary-label" id="lbl-total">Total da Lista</span>
+            <span class="summary-value" id="total-val">R$ 0,00</span>
+        </div>
+    </div>
+
+    <footer>by Helenio</footer>
+</main>
+
+<script>
+    const STORAGE_KEY = 'lista_compras_data_v3';
+    const LANG_STORAGE_KEY = 'lista_compras_lang_v1';
+
+    const translations = {
+        'pt-BR': {
+            currency: 'BRL',
+            decimalSep: ',',
+            title: 'Lista de Compras',
+            clearChecked: 'Limpar marcados',
+            clearAll: 'Limpar tudo',
+            descPlaceholder: 'Item (ex: Arroz, Queijo)',
+            qtyPlaceholder: 'Qtd (1)',
+            pricePlaceholder: 'Preço R$ (opcional)',
+            saveAria: 'Salvar item',
+            thItem: 'Item',
+            thQty: 'Qtd',
+            thUnit: 'Un.',
+            thTotal: 'Total',
+            thActions: 'Ações',
+            inCart: 'No Carrinho',
+            listTotal: 'Total da Lista',
+            emptyState: 'Nenhum item adicionado.',
+            editTitle: 'Editar',
+            deleteTitle: 'Excluir',
+            alertInvalid: 'Verifique os valores informados.',
+            confirmClearChecked: 'Remover todos os itens já marcados?',
+            confirmClearAll: 'Apagar toda a lista de compras?'
+        },
+        'en-US': {
+            currency: 'USD',
+            decimalSep: '.',
+            title: 'Shopping List',
+            clearChecked: 'Clear checked',
+            clearAll: 'Clear all',
+            descPlaceholder: 'Item (e.g. Rice, Cheese)',
+            qtyPlaceholder: 'Qty (1)',
+            pricePlaceholder: 'Price $ (optional)',
+            saveAria: 'Save item',
+            thItem: 'Item',
+            thQty: 'Qty',
+            thUnit: 'Unit',
+            thTotal: 'Total',
+            thActions: 'Actions',
+            inCart: 'In Cart',
+            listTotal: 'List Total',
+            emptyState: 'No items added yet.',
+            editTitle: 'Edit',
+            deleteTitle: 'Delete',
+            alertInvalid: 'Please check the entered values.',
+            confirmClearChecked: 'Remove all checked items?',
+            confirmClearAll: 'Delete the entire shopping list?'
+        },
+        'es-ES': {
+            currency: 'EUR',
+            decimalSep: ',',
+            title: 'Lista de Compras',
+            clearChecked: 'Limpiar marcados',
+            clearAll: 'Limpiar todo',
+            descPlaceholder: 'Artículo (ej: Arroz, Queso)',
+            qtyPlaceholder: 'Cant (1)',
+            pricePlaceholder: 'Precio € (opcional)',
+            saveAria: 'Guardar artículo',
+            thItem: 'Artículo',
+            thQty: 'Cant',
+            thUnit: 'Un.',
+            thTotal: 'Total',
+            thActions: 'Acciones',
+            inCart: 'En el Carrito',
+            listTotal: 'Total de la Lista',
+            emptyState: 'Ningún artículo añadido.',
+            editTitle: 'Editar',
+            deleteTitle: 'Eliminar',
+            alertInvalid: 'Verifique los valores ingresados.',
+            confirmClearChecked: '¿Eliminar todos los artículos marcados?',
+            confirmClearAll: '¿Borrar toda la lista de compras?'
+        },
+        'fr-FR': {
+            currency: 'EUR',
+            decimalSep: ',',
+            title: 'Liste de Courses',
+            clearChecked: 'Effacer cochés',
+            clearAll: 'Tout effacer',
+            descPlaceholder: 'Article (ex: Riz, Fromage)',
+            qtyPlaceholder: 'Qté (1)',
+            pricePlaceholder: 'Prix € (optionnel)',
+            saveAria: 'Enregistrer l’article',
+            thItem: 'Article',
+            thQty: 'Qté',
+            thUnit: 'Unit.',
+            thTotal: 'Total',
+            thActions: 'Actions',
+            inCart: 'Dans le Panier',
+            listTotal: 'Total de la Liste',
+            emptyState: 'Aucun article ajouté.',
+            editTitle: 'Modifier',
+            deleteTitle: 'Supprimer',
+            alertInvalid: 'Veuillez vérifier les valeurs saisies.',
+            confirmClearChecked: 'Supprimer tous les articles cochés ?',
+            confirmClearAll: 'Supprimer toute la liste de courses ?'
+        },
+        'de-DE': {
+            currency: 'EUR',
+            decimalSep: ',',
+            title: 'Einkaufsliste',
+            clearChecked: 'Markierte löschen',
+            clearAll: 'Alles löschen',
+            descPlaceholder: 'Artikel (z. B. Reis, Käse)',
+            qtyPlaceholder: 'Menge (1)',
+            pricePlaceholder: 'Preis € (optional)',
+            saveAria: 'Artikel speichern',
+            thItem: 'Artikel',
+            thQty: 'Menge',
+            thUnit: 'Einz.',
+            thTotal: 'Gesamt',
+            thActions: 'Aktionen',
+            inCart: 'Im Wagen',
+            listTotal: 'Listensumme',
+            emptyState: 'Noch keine Artikel hinzugefügt.',
+            editTitle: 'Bearbeiten',
+            deleteTitle: 'Löschen',
+            alertInvalid: 'Bitte überprüfen Sie die eingegebenen Werte.',
+            confirmClearChecked: 'Alle markierten Artikel entfernen?',
+            confirmClearAll: 'Die gesamte Einkaufsliste löschen?'
+        },
+        'it-IT': {
+            currency: 'EUR',
+            decimalSep: ',',
+            title: 'Lista della Spesa',
+            clearChecked: 'Rimuovi spuntati',
+            clearAll: 'Svuota tutto',
+            descPlaceholder: 'Articolo (es. Riso, Formaggio)',
+            qtyPlaceholder: 'Qtà (1)',
+            pricePlaceholder: 'Prezzo € (opzionale)',
+            saveAria: 'Salva articolo',
+            thItem: 'Articolo',
+            thQty: 'Qtà',
+            thUnit: 'Unit.',
+            thTotal: 'Totale',
+            thActions: 'Azioni',
+            inCart: 'Nel Carrello',
+            listTotal: 'Totale Lista',
+            emptyState: 'Nessun articolo aggiunto.',
+            editTitle: 'Modifica',
+            deleteTitle: 'Elimina',
+            alertInvalid: 'Controlla i valori inseriti.',
+            confirmClearChecked: 'Rimuovere tutti gli articoli spuntati?',
+            confirmClearAll: 'Cancellare tutta la lista della spesa?'
+        },
+        'ja-JP': {
+            currency: 'JPY',
+            decimalSep: '.',
+            title: '買い物リスト',
+            clearChecked: 'チェック済みを削除',
+            clearAll: 'すべて削除',
+            descPlaceholder: '品目（例：米、チーズ）',
+            qtyPlaceholder: '数量 (1)',
+            pricePlaceholder: '価格 ¥（任意）',
+            saveAria: '品目を保存',
+            thItem: '品目',
+            thQty: '数量',
+            thUnit: '単価',
+            thTotal: '合計',
+            thActions: '操作',
+            inCart: 'カート内',
+            listTotal: 'リスト合計',
+            emptyState: '項目が追加されていません。',
+            editTitle: '編集',
+            deleteTitle: '削除',
+            alertInvalid: '入力内容を確認してください。',
+            confirmClearChecked: 'チェック済みの項目をすべて削除しますか？',
+            confirmClearAll: '買い物リストをすべて削除しますか？'
+        },
+        'zh-CN': {
+            currency: 'CNY',
+            decimalSep: '.',
+            title: '购物清单',
+            clearChecked: '清除已选',
+            clearAll: '清空全部',
+            descPlaceholder: '商品（如：大米、奶酪）',
+            qtyPlaceholder: '数量 (1)',
+            pricePlaceholder: '价格 ¥（可选）',
+            saveAria: '保存商品',
+            thItem: '商品',
+            thQty: '数量',
+            thUnit: '单价',
+            thTotal: '总计',
+            thActions: '操作',
+            inCart: '已入购物车',
+            listTotal: '清单总计',
+            emptyState: '尚未添加任何商品。',
+            editTitle: '编辑',
+            deleteTitle: '删除',
+            alertInvalid: '请检查输入的数值。',
+            confirmClearChecked: '要移除所有已选中的商品吗？',
+            confirmClearAll: '要清空整个购物清单吗？'
+        }
+    };
+
+    let currentLang = loadLanguage();
+    let items = loadItems();
+    let editingId = null;
+
+    function loadLanguage() {
+        const saved = localStorage.getItem(LANG_STORAGE_KEY);
+        if (saved && translations[saved]) return saved;
+
+        const browserLang = (navigator.language || 'pt-BR').toLowerCase();
+        if (browserLang.startsWith('en')) return 'en-US';
+        if (browserLang.startsWith('es')) return 'es-ES';
+        if (browserLang.startsWith('fr')) return 'fr-FR';
+        if (browserLang.startsWith('de')) return 'de-DE';
+        if (browserLang.startsWith('it')) return 'it-IT';
+        if (browserLang.startsWith('ja')) return 'ja-JP';
+        if (browserLang.startsWith('zh')) return 'zh-CN';
+        return 'pt-BR';
+    }
+
+    function getFormatters() {
+        const cfg = translations[currentLang];
+        const noFractionCurrencies = ['JPY'];
+        const fractionDigits = noFractionCurrencies.includes(cfg.currency) ? 0 : 2;
+        return {
+            currency: new Intl.NumberFormat(currentLang, {
+                style: 'currency',
+                currency: cfg.currency,
+                minimumFractionDigits: fractionDigits,
+                maximumFractionDigits: fractionDigits
+            }),
+            number: new Intl.NumberFormat(currentLang, { maximumFractionDigits: 3 })
+        };
+    }
+
+    function changeLanguage(lang) {
+        if (!translations[lang]) return;
+        currentLang = lang;
+        localStorage.setItem(LANG_STORAGE_KEY, lang);
+        applyTranslations();
+        render();
+    }
+
+    function applyTranslations() {
+        const t = translations[currentLang];
+        document.documentElement.lang = currentLang;
+        document.title = t.title;
+        document.getElementById('lang-select').value = currentLang;
+
+        document.getElementById('app-title').textContent = t.title;
+        document.getElementById('btn-clear-checked').textContent = t.clearChecked;
+        document.getElementById('btn-clear-all').textContent = t.clearAll;
+
+        document.getElementById('desc').placeholder = t.descPlaceholder;
+        document.getElementById('qty').placeholder = t.qtyPlaceholder;
+        document.getElementById('price').placeholder = t.pricePlaceholder;
+        document.getElementById('btn-submit').setAttribute('aria-label', t.saveAria);
+
+        document.getElementById('th-item').textContent = t.thItem;
+        document.getElementById('th-qty').textContent = t.thQty;
+        document.getElementById('th-unit').textContent = t.thUnit;
+        document.getElementById('th-total').textContent = t.thTotal;
+        document.getElementById('th-actions').textContent = t.thActions;
+
+        document.getElementById('lbl-cart').textContent = t.inCart;
+        document.getElementById('lbl-total').textContent = t.listTotal;
+    }
+
+    function loadItems() {
+        try {
+            return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+        } catch {
+            return [];
+        }
+    }
+
+    function saveAndRender() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+        } catch (e) {
+            console.warn('Erro ao salvar no localStorage:', e);
+        }
+        render();
+    }
+
+    function parseDecimal(val, fallback = NaN) {
+        if (!val || !val.trim()) return fallback;
+        let clean = val.trim();
+        if (clean.includes(',') && clean.includes('.')) {
+            if (clean.lastIndexOf(',') > clean.lastIndexOf('.')) {
+                clean = clean.replace(/\./g, '').replace(',', '.');
+            } else {
+                clean = clean.replace(/,/g, '');
+            }
+        } else {
+            clean = clean.replace(',', '.');
+        }
+        return parseFloat(clean);
+    }
+
+    function formatInputDecimal(num) {
+        const sep = translations[currentLang].decimalSep;
+        return String(num).replace('.', sep);
+    }
+
+    function handleSubmit() {
+        const t = translations[currentLang];
+        const descInput = document.getElementById('desc');
+        const qtyInput = document.getElementById('qty');
+        const priceInput = document.getElementById('price');
+
+        const description = descInput.value.trim();
+        const quantity = parseDecimal(qtyInput.value, 1);
+        const price = parseDecimal(priceInput.value, 0);
+
+        if (!description || isNaN(quantity) || isNaN(price) || quantity <= 0 || price < 0) {
+            alert(t.alertInvalid);
+            return;
+        }
+
+        if (editingId !== null) {
+            items = items.map(item => item.id === editingId ? {
+                ...item,
+                description,
+                quantity,
+                price
+            } : item);
+            editingId = null;
+        } else {
+            items.push({
+                id: crypto.randomUUID(),
+                description,
+                quantity,
+                price,
+                checked: false
+            });
+        }
+
+        saveAndRender();
+        resetForm();
+    }
+
+    function toggleCheck(id) {
+        items = items.map(item => item.id === id ? { ...item, checked: !item.checked } : item);
+        saveAndRender();
+    }
+
+    function editItem(id) {
+        const item = items.find(i => i.id === id);
+        if (!item) return;
+
+        document.getElementById('desc').value = item.description;
+        document.getElementById('qty').value = formatInputDecimal(item.quantity);
+        document.getElementById('price').value = item.price > 0 ? formatInputDecimal(item.price) : '';
+
+        editingId = id;
+        
+        const submitBtn = document.getElementById('btn-submit');
+        submitBtn.textContent = '✓';
+        submitBtn.className = 'btn-warning';
+
+        document.getElementById('btn-cancel').style.display = 'inline-block';
+        
+        const priceInput = document.getElementById('price');
+        priceInput.focus();
+        priceInput.select();
+    }
+
+    function cancelEdit() {
+        editingId = null;
+        resetForm();
+    }
+
+    function removeItem(id) {
+        if (editingId === id) cancelEdit();
+        items = items.filter(item => item.id !== id);
+        saveAndRender();
+    }
+
+    function clearChecked() {
+        if (!items.some(i => i.checked)) return;
+        if (confirm(translations[currentLang].confirmClearChecked)) {
+            items = items.filter(item => !item.checked);
+            saveAndRender();
+        }
+    }
+
+    function clearAll() {
+        if (items.length === 0) return;
+        if (confirm(translations[currentLang].confirmClearAll)) {
+            cancelEdit();
+            items = [];
+            saveAndRender();
+        }
+    }
+
+    function resetForm() {
+        document.getElementById('desc').value = '';
+        document.getElementById('price').value = '';
+        document.getElementById('qty').value = '1';
+
+        const submitBtn = document.getElementById('btn-submit');
+        submitBtn.textContent = '+';
+        submitBtn.className = 'btn-add';
+
+        document.getElementById('btn-cancel').style.display = 'none';
+        document.getElementById('desc').focus();
+    }
+
+    function render() {
+        const t = translations[currentLang];
+        const { currency, number } = getFormatters();
+        const tbody = document.getElementById('items-body');
+        const bulkActions = document.getElementById('bulk-actions');
+        tbody.innerHTML = '';
+
+        bulkActions.style.display = items.length > 0 ? 'flex' : 'none';
+
+        if (items.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="empty-state">${t.emptyState}</td></tr>`;
+            document.getElementById('total-val').textContent = currency.format(0);
+            document.getElementById('cart-val').textContent = currency.format(0);
+            return;
+        }
+
+        const sortedItems = [...items].sort((a, b) => Number(a.checked) - Number(b.checked));
+
+        let totalCents = 0;
+        let cartCents = 0;
+
+        sortedItems.forEach(item => {
+            const itemCents = Math.round(item.quantity * item.price * 100);
+            totalCents += itemCents;
+            if (item.checked) cartCents += itemCents;
+
+            const tr = document.createElement('tr');
+            if (item.checked) tr.className = 'checked';
+
+            const tdCheck = document.createElement('td');
+            tdCheck.className = 'check';
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = item.checked;
+            checkbox.onchange = () => toggleCheck(item.id);
+            tdCheck.appendChild(checkbox);
+
+            const tdDesc = document.createElement('td');
+            tdDesc.textContent = item.description;
+
+            const tdQty = document.createElement('td');
+            tdQty.className = 'num';
+            tdQty.textContent = number.format(item.quantity);
+
+            const tdPrice = document.createElement('td');
+            tdPrice.className = 'num';
+            tdPrice.textContent = item.price > 0 ? currency.format(item.price) : '-';
+
+            const tdTotal = document.createElement('td');
+            tdTotal.className = 'num';
+            tdTotal.textContent = itemCents > 0 ? currency.format(itemCents / 100) : '-';
+
+            const tdActions = document.createElement('td');
+            tdActions.className = 'actions';
+
+            const btnEdit = document.createElement('button');
+            btnEdit.className = 'btn-icon edit';
+            btnEdit.innerHTML = '✎';
+            btnEdit.title = t.editTitle;
+            btnEdit.onclick = () => editItem(item.id);
+
+            const btnDel = document.createElement('button');
+            btnDel.className = 'btn-icon del';
+            btnDel.innerHTML = '&times;';
+            btnDel.title = t.deleteTitle;
+            btnDel.onclick = () => removeItem(item.id);
+
+            tdActions.appendChild(btnEdit);
+            tdActions.appendChild(btnDel);
+
+            tr.append(tdCheck, tdDesc, tdQty, tdPrice, tdTotal, tdActions);
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('total-val').textContent = currency.format(totalCents / 100);
+        document.getElementById('cart-val').textContent = currency.format(cartCents / 100);
+    }
+
+    applyTranslations();
+    render();
+</script>
+
+</body>
+</html>
